@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'catalog_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -95,28 +96,87 @@ class HomeScreen extends StatelessWidget {
                 color: Color(0xFF17324D),
               ),
             ),
-            const SizedBox(height: 16),
 
-            _serviceCard(
-              icon: Icons.local_laundry_service,
-              title: 'Cuci Kering',
-              description: 'Layanan pencucian dan pengeringan pakaian.',
-              price: 'Rp7.000 / kg',
-            ),
-            _serviceCard(
-              icon: Icons.iron,
-              title: 'Setrika',
-              description: 'Pakaian rapi dan siap digunakan.',
-              price: 'Rp5.000 / kg',
-            ),
-            _serviceCard(
-              icon: Icons.checkroom,
-              title: 'Cuci dan Setrika',
-              description: 'Paket lengkap cuci, kering, dan setrika.',
-              price: 'Rp10.000 / kg',
+            const SizedBox(height: 10),
+
+            const Text(
+              'Temukan berbagai pilihan layanan laundry '
+              'yang tersedia di Londrigo.',
+              style: TextStyle(color: Colors.grey),
             ),
 
             const SizedBox(height: 20),
+
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withAlpha(15),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.local_laundry_service,
+                    size: 55,
+                    color: Color(0xFF1677D2),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Pilih Layanan Laundry',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF17324D),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Lihat pilihan layanan dan harga '
+                    'laundry sesuai kebutuhanmu.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.grey),
+                  ),
+                  const SizedBox(height: 18),
+
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const CatalogScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.arrow_forward),
+                      label: const Text('Lihat Semua Layanan'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1677D2),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 15,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 28),
 
             const Center(
               child: Text(
@@ -125,41 +185,6 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _serviceCard({
-    required IconData icon,
-    required String title,
-    required String description,
-    required String price,
-  }) {
-    return Card(
-      color: Colors.white,
-      margin: const EdgeInsets.only(bottom: 14),
-      elevation: 2,
-      child: ListTile(
-        contentPadding: const EdgeInsets.all(14),
-        leading: CircleAvatar(
-          backgroundColor: const Color(0xFFE4F1FF),
-          child: Icon(icon, color: const Color(0xFF1677D2)),
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(fontWeight: FontWeight.bold),
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 6),
-          child: Text(description),
-        ),
-        trailing: Text(
-          price,
-          style: const TextStyle(
-            color: Color(0xFF1677D2),
-            fontWeight: FontWeight.bold,
-          ),
         ),
       ),
     );
