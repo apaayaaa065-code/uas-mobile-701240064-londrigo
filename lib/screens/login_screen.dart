@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -15,6 +16,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _obscurePassword = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -23,13 +25,58 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _login() {
-    if (_formKey.currentState!.validate()) {
+  Future<void> _login() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+
+    try {
+      await FirebaseAuth.instance.signInWithEmailAndPassword(
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+      );
+
+      debugPrint('LOGIN BERHASIL');
+      debugPrint(
+        'USER: ${FirebaseAuth.instance.currentUser?.email}',
+      );
+
+      // AuthGate di main.dart akan otomatis
+      // menampilkan HomeScreen setelah login berhasil.
+      
+    } on FirebaseAuthException catch (e) {
+      String message;
+
+      switch (e.code) {
+        case 'user-not-found':
+        case 'invalid-credential':
+        case 'wrong-password':
+          message = 'Email atau password salah.';
+          break;
+        case 'invalid-email':
+          message = 'Format email tidak valid.';
+          break;
+        default:
+          message = e.message ?? 'Login gagal.';
+      }
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Form login berhasil divalidasi!'),
+          content: Text('Terjadi kesalahan saat login.'),
         ),
       );
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -52,7 +99,6 @@ class _LoginScreenState extends State<LoginScreen> {
                     color: Color(0xFF1677D2),
                   ),
                   const SizedBox(height: 16),
-
                   const Text(
                     'Londrigo',
                     textAlign: TextAlign.center,
@@ -62,9 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: Color(0xFF1677D2),
                     ),
                   ),
-
                   const SizedBox(height: 8),
-
                   const Text(
                     'Laundry jadi lebih mudah!',
                     textAlign: TextAlign.center,
@@ -73,9 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       fontSize: 15,
                     ),
                   ),
-
                   const SizedBox(height: 40),
-
                   const Text(
                     'Selamat Datang',
                     style: TextStyle(
@@ -84,13 +126,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       color: Color(0xFF17324D),
                     ),
                   ),
-
                   const SizedBox(height: 8),
-
                   const Text(
                     'Silakan masuk ke akun Londrigo Anda.',
                   ),
-
                   const SizedBox(height: 24),
 
                   TextFormField(
@@ -107,16 +146,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       if (value == null || value.trim().isEmpty) {
                         return 'Email wajib diisi';
                       }
-
                       if (!RegExp(r'^[^@]+@[^@]+\.[^@]+$')
                           .hasMatch(value.trim())) {
                         return 'Masukkan email yang valid';
                       }
-
                       return null;
                     },
                   ),
-
                   const SizedBox(height: 16),
 
                   TextFormField(
@@ -145,19 +181,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       if (value == null || value.isEmpty) {
                         return 'Password wajib diisi';
                       }
-
                       if (value.length < 6) {
                         return 'Password minimal 6 karakter';
                       }
-
                       return null;
                     },
                   ),
-
                   const SizedBox(height: 24),
 
                   ElevatedButton(
-                    onPressed: _login,
+                    onPressed: _isLoading ? null : _login,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF1677D2),
                       foregroundColor: Colors.white,
@@ -166,12 +199,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    child: const Text(
-                      'Masuk',
-                      style: TextStyle(fontSize: 16),
-                    ),
+                    child: _isLoading
+                        ? const CircularProgressIndicator(
+                            color: Colors.white,
+                          )
+                        : const Text(
+                            'Masuk',
+                            style: TextStyle(fontSize: 16),
+                          ),
                   ),
-
                   const SizedBox(height: 20),
 
                   Row(
