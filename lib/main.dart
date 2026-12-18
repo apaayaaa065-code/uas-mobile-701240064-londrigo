@@ -2,10 +2,12 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
+import 'providers/cart_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,17 +24,20 @@ class LondrigoApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'Londrigo',
-      theme: ThemeData(
-        primaryColor: const Color(0xFF1677D2),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1677D2),
+    return ChangeNotifierProvider(
+      create: (context) => CartProvider(),
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'Londrigo',
+        theme: ThemeData(
+          primaryColor: const Color(0xFF1677D2),
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: const Color(0xFF1677D2),
+          ),
+          useMaterial3: true,
         ),
-        useMaterial3: true,
+        home: const AuthGate(),
       ),
-      home: const AuthGate(),
     );
   }
 }

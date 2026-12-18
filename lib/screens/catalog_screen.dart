@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import '../models/service.dart';
 import '../services/laundry_api_service.dart';
+import 'service_detail_screen.dart';
 
 class CatalogScreen extends StatefulWidget {
   const CatalogScreen({super.key});
@@ -197,6 +198,16 @@ class _CatalogScreenState extends State<CatalogScreen> {
             ),
             child: ListTile(
               contentPadding: const EdgeInsets.all(16),
+                onTap: () {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ServiceDetailScreen(
+          service: service,
+        ),
+      ),
+    );
+  },
               leading: const CircleAvatar(
                 backgroundColor: Color(0xFFE4F1FF),
                 child: Icon(
