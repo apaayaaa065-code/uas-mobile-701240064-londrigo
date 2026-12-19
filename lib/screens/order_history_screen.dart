@@ -1,7 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'order_detail_screen.dart';
 
 class OrderHistoryScreen extends StatelessWidget {
   const OrderHistoryScreen({super.key});
@@ -88,14 +88,18 @@ class OrderHistoryScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(16),
                   itemCount: orders.length,
                   itemBuilder: (context, index) {
-                    final order = orders[index].data();
+                    final document = orders[index];
+                    final order = document.data();
 
-                    final items = (order['items'] as List<dynamic>?) ?? [];
+                    final items =
+                        (order['items'] as List<dynamic>?) ?? [];
 
-                    final total = (order['totalPrice'] as num?)?.toInt() ?? 0;
+                    final total =
+                        (order['totalPrice'] as num?)?.toInt() ?? 0;
 
                     final status =
-                        order['status']?.toString() ?? 'Menunggu Konfirmasi';
+                        order['status']?.toString() ??
+                        'Menunggu Konfirmasi';
 
                     return Card(
                       color: Colors.white,
@@ -103,113 +107,160 @@ class OrderHistoryScreen extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text(
-                                  'Detail Pesanan',
-                                  style: TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.orange.shade100,
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Text(
-                                    status,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => OrderDetailScreen(
+                                orderId: document.id,
+                                order: order,
+                              ),
+                            ),
+                          );
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Detail Pesanan',
                                     style: TextStyle(
-                                      color: Colors.orange.shade900,
-                                      fontSize: 11,
+                                      fontSize: 17,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            const Divider(height: 24),
-
-                            Text(
-                              'Nama: ${order['customerName'] ?? '-'}',
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Jadwal: ${order['schedule'] ?? '-'}',
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Pembayaran: ${order['paymentMethod'] ?? '-'}',
-                            ),
-                            const SizedBox(height: 14),
-
-                            const Text(
-                              'Layanan:',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-
-                            ...items.map((item) {
-                              final data =
-                                  Map<String, dynamic>.from(item as Map);
-
-                              final nama = data['name'] ?? '-';
-                              final jumlah =
-                                  data['quantity'] ?? 0;
-                              final subtotal =
-                                  (data['subtotal'] as num?)?.toInt() ?? 0;
-
-                              return Padding(
-                                padding: const EdgeInsets.only(bottom: 6),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Text('$nama ($jumlah kg)'),
+                                  Flexible(
+                                    child: Container(
+                                      padding:
+                                          const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.orange.shade100,
+                                        borderRadius:
+                                            BorderRadius.circular(20),
+                                      ),
+                                      child: Text(
+                                        status,
+                                        style: TextStyle(
+                                          color: Colors.orange.shade900,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
                                     ),
-                                    Text(formatRupiah(subtotal)),
-                                  ],
-                                ),
-                              );
-                            }),
-
-                            const Divider(height: 24),
-
-                            Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
-                              children: [
-                                const Text(
-                                  'Total Pembayaran',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
                                   ),
+                                ],
+                              ),
+                              const Divider(height: 24),
+
+                              Text(
+                                'Nama: ${order['customerName'] ?? '-'}',
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Jadwal: ${order['schedule'] ?? '-'}',
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Pembayaran: ${order['paymentMethod'] ?? '-'}',
+                              ),
+                              const SizedBox(height: 14),
+
+                              const Text(
+                                'Layanan:',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
                                 ),
-                                Text(
-                                  formatRupiah(total),
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
+                              ),
+                              const SizedBox(height: 8),
+
+                              ...items.map((item) {
+                                final data =
+                                    Map<String, dynamic>.from(
+                                  item as Map,
+                                );
+
+                                final nama = data['name'] ?? '-';
+                                final jumlah = data['quantity'] ?? 0;
+                                final subtotal =
+                                    (data['subtotal'] as num?)
+                                            ?.toInt() ??
+                                        0;
+
+                                return Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: 6,
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          '$nama ($jumlah kg)',
+                                        ),
+                                      ),
+                                      Text(formatRupiah(subtotal)),
+                                    ],
+                                  ),
+                                );
+                              }),
+
+                              const Divider(height: 24),
+
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  const Text(
+                                    'Total Pembayaran',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  Text(
+                                    formatRupiah(total),
+                                    style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF1677D2),
+                                    ),
+                                  ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 12),
+
+                              const Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Text(
+                                    'Ketuk untuk melihat detail',
+                                    style: TextStyle(
+                                      color: Color(0xFF1677D2),
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  SizedBox(width: 4),
+                                  Icon(
+                                    Icons.arrow_forward_ios,
+                                    size: 13,
                                     color: Color(0xFF1677D2),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ],
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     );
