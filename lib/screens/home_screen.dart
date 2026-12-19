@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'catalog_screen.dart';
 import 'cart_screen.dart';
+import 'order_history_screen.dart';
 import '../providers/cart_provider.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -151,73 +152,43 @@ class HomeScreen extends StatelessWidget {
 
             const SizedBox(height: 20),
 
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(15),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
+            // Kartu katalog layanan
+            _buildMenuCard(
+              icon: Icons.local_laundry_service,
+              title: 'Pilih Layanan Laundry',
+              description:
+                  'Lihat pilihan layanan dan harga laundry '
+                  'sesuai kebutuhanmu.',
+              buttonText: 'Lihat Semua Layanan',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CatalogScreen(),
                   ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  const Icon(
-                    Icons.local_laundry_service,
-                    size: 55,
-                    color: Color(0xFF1677D2),
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Pilih Layanan Laundry',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF17324D),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Lihat pilihan layanan dan harga '
-                    'laundry sesuai kebutuhanmu.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                  const SizedBox(height: 18),
+                );
+              },
+            ),
 
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                const CatalogScreen(),
-                          ),
-                        );
-                      },
-                      icon: const Icon(Icons.arrow_forward),
-                      label: const Text('Lihat Semua Layanan'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1677D2),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: 15,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
+            const SizedBox(height: 16),
+
+            // Kartu riwayat pesanan
+            _buildMenuCard(
+              icon: Icons.receipt_long,
+              title: 'Riwayat Pesanan',
+              description:
+                  'Lihat daftar pesanan, jadwal laundry, '
+                  'dan total pembayaranmu.',
+              buttonText: 'Lihat Riwayat Pesanan',
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                        const OrderHistoryScreen(),
                   ),
-                ],
-              ),
+                );
+              },
             ),
 
             const SizedBox(height: 28),
@@ -230,6 +201,71 @@ class HomeScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildMenuCard({
+    required IconData icon,
+    required String title,
+    required String description,
+    required String buttonText,
+    required VoidCallback onPressed,
+  }) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(15),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Icon(
+            icon,
+            size: 55,
+            color: const Color(0xFF1677D2),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF17324D),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.grey),
+          ),
+          const SizedBox(height: 18),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: onPressed,
+              icon: const Icon(Icons.arrow_forward),
+              label: Text(buttonText),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1677D2),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 15),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
