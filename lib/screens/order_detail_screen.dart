@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'edit_order_screen.dart';
 
 class OrderDetailScreen extends StatelessWidget {
   final String orderId;
@@ -300,7 +300,40 @@ class OrderDetailScreen extends StatelessWidget {
             ),
 
             const SizedBox(height: 24),
+// TOMBOL EDIT PESANAN
+if (bisaDihapus) ...[
+  SizedBox(
+    width: double.infinity,
+    height: 50,
+    child: ElevatedButton.icon(
+      onPressed: () async {
+        final berhasil = await Navigator.push<bool>(
+          context,
+          MaterialPageRoute(
+            builder: (context) => EditOrderScreen(
+              orderId: orderId,
+              order: order,
+            ),
+          ),
+        );
 
+        if (berhasil == true && context.mounted) {
+          Navigator.pop(context, true);
+        }
+      },
+      icon: const Icon(Icons.edit_outlined),
+      label: const Text('Edit Pesanan'),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: const Color(0xFF1677D2),
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+      ),
+    ),
+  ),
+  const SizedBox(height: 12),
+],
             // TOMBOL HAPUS PESANAN
             if (bisaDihapus) ...[
               SizedBox(
