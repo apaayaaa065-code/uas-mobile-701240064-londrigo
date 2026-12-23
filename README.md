@@ -194,3 +194,18 @@ Fitur yang telah diuji:
 ---
 
 *Londrigo — Solusi pemesanan layanan laundry yang praktis dan mudah digunakan.*
+
+## Informasi Rilis
+
+Versi aplikasi: v1.0.0
+
+Aplikasi Londrigo merupakan aplikasi pemesanan jasa laundry
+yang dikembangkan menggunakan Flutter dan Firebase.
+
+Fitur utama:
+- Registrasi dan login pengguna
+- Katalog layanan laundry
+- Keranjang pemesanan
+- Checkout pesanan
+- Riwayat pesanan
+- Edit dan hapus pesanan
